@@ -24,7 +24,11 @@ function ProfilePage() {
   } | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [passwordSaving, setPasswordSaving] = useState(false);
   const [email, setEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -94,6 +98,44 @@ function ProfilePage() {
     toast.success(t("avatar_updated"));
   }
 
+  async function changePassword() {
+    if (passwordSaving) return;
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      toast.error(t("password_required"));
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error(t("passwords_must_match"));
+      return;
+    }
+    if (newPassword.length < 6) {
+      toast.error(t("password_min_length"));
+      return;
+    }
+
+    setPasswordSaving(true);
+    try {
+      const { error: authError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+      if (authError) {
+        throw authError;
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+      if (updateError) {
+        throw updateError;
+      }
+
+      toast.success(t("password_updated"));
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : t("something_wrong"));
+    } finally {
+      setPasswordSaving(false);
+    }
+  }
+
   return (
     <div>
       <header className="pt-8 pb-6 px-6 flex justify-between items-center">
@@ -158,6 +200,46 @@ function ProfilePage() {
             <select value={profile.goal_type ?? "maintain"} onChange={(e) => set("goal_type", e.target.value as GoalType)} className="bg-transparent text-right focus:outline-none">
               <option value="cut">{t("goal_cut")}</option><option value="maintain">{t("goal_maintain")}</option><option value="bulk">{t("goal_bulk")}</option>
             </select>
+          </Row>
+        </Group>
+
+        <Group title={t("security")}>
+          <Row label={t("current_password")}>
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              className="bg-transparent text-right focus:outline-none"
+              placeholder={t("current_password")}
+            />
+          </Row>
+          <Row label={t("new_password")}>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="bg-transparent text-right focus:outline-none"
+              placeholder={t("new_password")}
+              minLength={6}
+            />
+          </Row>
+          <Row label={t("confirm_password")}>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="bg-transparent text-right focus:outline-none"
+              placeholder={t("confirm_password")}
+            />
+          </Row>
+          <Row label=" ">
+            <button
+              onClick={changePassword}
+              disabled={passwordSaving}
+              className="w-full rounded-2xl bg-foreground text-brand py-3.5 font-semibold disabled:opacity-50"
+            >
+              {passwordSaving ? t("saving") : t("update_password")}
+            </button>
           </Row>
         </Group>
 

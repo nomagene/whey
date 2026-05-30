@@ -26,7 +26,11 @@ export const estimateProtein = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => InputSchema.parse(input))
   .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("LOVABLE_API_KEY not configured");
+    if (!apiKey) {
+      throw new Error(
+        "AI estimate unavailable: LOVABLE_API_KEY is not configured. Add LOVABLE_API_KEY to your environment or .env file."
+      );
+    }
 
     const userContent: Array<Record<string, unknown>> = [];
     const text = data.description?.trim()

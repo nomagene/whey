@@ -47,8 +47,9 @@ export function ProgressRing({
           strokeWidth={stroke}
           fill="none"
           strokeLinecap="round"
-          strokeDasharray={`${dash} ${c}`}
-          className={`${ringClass} transition-[stroke-dasharray] duration-700 ease-out`}
+          strokeDasharray={`${c}`}
+          strokeDashoffset={dash}
+          className={`${ringClass} transition-[stroke-dashoffset] duration-700 ease-out`}
         />
       </svg>
       {showLabel && (
